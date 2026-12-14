@@ -1,0 +1,46 @@
+{% extends "portfolio/base.html" %}
+{% block title %}Teaching · {{ block.super }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Teaching slides</h1>
+    <p class="muted">Lecture slides from my university courses. Free to download.</p>
+  </div>
+  {% if user.is_authenticated %}<a class="btn" href="{% url 'teaching_upload' %}">+ Upload slides</a>{% endif %}
+</div>
+
+{% if materials %}
+  {% regroup materials by course as by_course %}
+  {% for group in by_course %}
+    <section class="course">
+      <h2>{{ group.grouper|default:"General" }}</h2>
+      <div class="slide-list">
+        {% for m in group.list %}
+        <div class="slide-row">
+          <div class="file-badge">{{ m.extension }}</div>
+          <div class="slide-info">
+            <h3>{{ m.title }}{% if not m.is_public %} <span class="tag hidden-tag">Hidden</span>{% endif %}</h3>
+            <p class="muted">{% if m.institution %}{{ m.institution }} · {% endif %}{{ m.created_at|date:"M Y" }}</p>
+            {% if m.description %}<p>{{ m.description }}</p>{% endif %}
+          </div>
+          <div class="slide-actions">
+            <a class="btn btn-small" href="{{ m.slides.url }}" download>Download</a>
+            {% if user.is_authenticated %}
+              <a href="{% url 'teaching_edit' m.pk %}">Edit</a>
+              <form method="post" action="{% url 'teaching_delete' m.pk %}" class="inline" onsubmit="return confirm('Delete these slides?');">
+                {% csrf_token %}<button class="link-btn danger">Delete</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+  {% endfor %}
+{% else %}
+  <div class="empty">
+    <p>No slides uploaded yet.</p>
+    {% if user.is_authenticated %}<a class="btn" href="{% url 'teaching_upload' %}">Upload your first deck</a>{% endif %}
+  </div>
+{% endif %}
+{% endblock %}

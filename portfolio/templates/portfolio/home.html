@@ -1,0 +1,67 @@
+{% extends "portfolio/base.html" %}
+{% block content %}
+{% if not profile %}
+  <section class="empty">
+    <h1>Welcome</h1>
+    <p>No profile yet. Run <code>python manage.py load_profile</code>{% if user.is_authenticated %} or <a href="{% url 'profile_edit' %}">create it here</a>{% endif %}.</p>
+  </section>
+{% else %}
+<section class="hero">
+  <div class="hero-photo">
+    {% if profile.photo %}
+      <img src="{{ profile.photo.url }}" alt="Photo of {{ profile.full_name }}">
+    {% else %}
+      <div class="photo-placeholder" aria-hidden="true">{{ profile.full_name|slice:":1" }}</div>
+    {% endif %}
+  </div>
+  <div class="hero-text">
+    <p class="eyebrow">{{ profile.location }}</p>
+    <h1>{{ profile.full_name }}</h1>
+    <p class="headline">{{ profile.headline }}</p>
+    <div class="hero-actions">
+      <a class="btn" href="{% url 'projects' %}">View my projects</a>
+      {% if profile.fiverr_url %}<a class="btn btn-ghost" href="{{ profile.fiverr_url }}" target="_blank" rel="noopener">Hire me on Fiverr</a>{% endif %}
+      {% if profile.cv_file %}<a class="btn btn-ghost" href="{{ profile.cv_file.url }}" download>Download CV</a>{% endif %}
+    </div>
+    <div class="social">
+      {% if profile.github_url %}<a href="{{ profile.github_url }}" target="_blank" rel="noopener">GitHub</a>{% endif %}
+      {% if profile.linkedin_url %}<a href="{{ profile.linkedin_url }}" target="_blank" rel="noopener">LinkedIn</a>{% endif %}
+      {% if profile.scholar_url %}<a href="{{ profile.scholar_url }}" target="_blank" rel="noopener">Google Scholar</a>{% endif %}
+    </div>
+    {% if user.is_authenticated %}<a class="edit-link" href="{% url 'profile_edit' %}">Edit profile & photo</a>{% endif %}
+  </div>
+</section>
+
+<section class="card">
+  <h2>About me</h2>
+  <p class="lead">{{ profile.summary|linebreaksbr }}</p>
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>What I can do for you</h2>
+    <ul class="ticks">{% for s in profile.services_list %}<li>{{ s }}</li>{% endfor %}</ul>
+  </section>
+  <section class="card">
+    <h2>Skills</h2>
+    <div class="chips">{% for s in profile.skills_list %}<span class="chip">{{ s }}</span>{% endfor %}</div>
+    <h2 class="mt">Education</h2>
+    <ul class="plain">{% for e in profile.education_list %}<li>{{ e }}</li>{% endfor %}</ul>
+  </section>
+</div>
+
+{% if profile.highlights_list %}
+<section class="card">
+  <h2>Highlights</h2>
+  <ul class="ticks cols">{% for h in profile.highlights_list %}<li>{{ h }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+{% if featured %}
+<section>
+  <div class="section-head"><h2>Featured projects</h2><a href="{% url 'projects' %}">All projects →</a></div>
+  <div class="project-grid">{% for project in featured %}{% include "portfolio/_project_card.html" %}{% endfor %}</div>
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}

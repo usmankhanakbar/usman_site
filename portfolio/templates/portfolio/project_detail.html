@@ -1,0 +1,28 @@
+{% extends "portfolio/base.html" %}
+{% block title %}{{ project.title }} · {{ block.super }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'projects' %}" class="muted-link">← All projects</a></p>
+<article class="card detail">
+  <span class="tag">{{ project.get_category_display }}</span>
+  <h1>{{ project.title }}</h1>
+  {% if project.image %}<img class="detail-img" src="{{ project.image.url }}" alt="Screenshot of {{ project.title }}">{% endif %}
+  <div class="prose">{{ project.description|linebreaks }}</div>
+  {% if project.tech_list %}
+    <h2>Tech stack</h2>
+    <div class="chips">{% for t in project.tech_list %}<span class="chip">{{ t }}</span>{% endfor %}</div>
+  {% endif %}
+  <div class="hero-actions">
+    {% if project.live_url %}<a class="btn" href="{{ project.live_url }}" target="_blank" rel="noopener">Live demo</a>{% endif %}
+    {% if project.repo_url %}<a class="btn btn-ghost" href="{{ project.repo_url }}" target="_blank" rel="noopener">Source code</a>{% endif %}
+    {% if project.file %}<a class="btn btn-ghost" href="{{ project.file.url }}" download>Download file</a>{% endif %}
+  </div>
+  {% if user.is_authenticated %}
+  <div class="owner-bar">
+    <a href="{% url 'project_edit' project.pk %}">Edit</a>
+    <form method="post" action="{% url 'project_delete' project.pk %}" class="inline" onsubmit="return confirm('Delete this project?');">
+      {% csrf_token %}<button class="link-btn danger">Delete</button>
+    </form>
+  </div>
+  {% endif %}
+</article>
+{% endblock %}
